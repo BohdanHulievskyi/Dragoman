@@ -45,6 +45,8 @@ Voice recognition supports 7 languages offline. Typed input supports 50+ languag
 
 **Translation and typed input:** 50+ languages, including Arabic, Hindi, Japanese, Korean, Portuguese, Turkish, Ukrainian, Polish, Dutch, Swedish, Czech, Romanian, Hungarian, Greek, Danish, Finnish, Norwegian, Thai, Vietnamese, Indonesian, Malay, Hebrew, Bulgarian, Georgian, and more.
 
+**A note on devices:** Dragoman uses Google ML Kit for its on-device translation models, so translation requires Google Play services. Speech recognition itself is fully local, and no Google account is needed. Models download once; after that, translation works offline.
+
 **A note on device audio:** Android lets apps opt out of audio capture. Dragoman works with the apps that allow it; if a streaming app blocks capture, use microphone mode with speakers or a loopback cable.
 
 **One purchase. Yours.**

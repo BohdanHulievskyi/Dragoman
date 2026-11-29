@@ -82,9 +82,11 @@ Test on a clean install (uninstall first), on Android 10–16 if possible.
 6. Content rating questionnaire: Everyone; no user-generated content, no ads.
 7. Privacy policy URL (publish `PRIVACY.md` at a public URL).
 8. App access: no login required; note the model download on first launch.
-9. Pricing: paid app, suggested $5.99; no in-app products.
-10. Countries: all; ensure model hosts (Hugging Face, Google) are reachable.
-11. Rollout: internal → closed → production.
+9. Test end-to-end translation on a device with Google Play services. ML Kit
+   translation models require GMS; speech recognition itself is local.
+10. Pricing: paid app, suggested $5.99; no in-app products.
+11. Countries: all; ensure model hosts (Hugging Face, Google) are reachable.
+12. Rollout: internal → closed → production.
 
 ## 6. Release notes (Play)
 
