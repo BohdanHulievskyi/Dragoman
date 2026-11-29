@@ -1,84 +1,281 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VoiceTranslate</string>
+    <string name="app_name" translatable="false">Dragoman</string>
+    <string name="app_tagline">The live interpreter</string>
+    <string name="brand_eyebrow">PRIVATE · ON-DEVICE</string>
 
-    <!-- Main Screen -->
+    <!-- Actions -->
     <string name="action_settings">Settings</string>
-    <string name="action_stop">Stop</string>
-    <string name="action_start">Start</string>
-    <string name="label_translation">Translation</string>
-    <string name="placeholder_translation">Press the mic button to start translating</string>
-    <string name="label_original">Original</string>
-    <string name="label_partial_asr">Partial ASR</string>
-    <string name="placeholder_ellipsis">…</string>
-    <string name="status_listening">Listening…</string>
-    <string name="audio_source_microphone">Microphone</string>
-    <string name="audio_source_system_audio">System Audio</string>
-
-    <!-- Model Status -->
-    <string name="model_not_downloaded">STT model not downloaded</string>
-    <string name="model_download_button">Download (~44 MB)</string>
-    <string name="model_downloading">Downloading model…</string>
-    <string name="model_initializing">Initializing…</string>
-    <string name="model_download_error">Download error: %1$s</string>
-    <string name="action_retry">Retry</string>
-
-    <!-- Settings Screen -->
-    <string name="title_settings">Settings</string>
     <string name="action_back">Back</string>
-    <string name="section_languages">Languages</string>
-    <string name="label_source_language">Source language</string>
-    <string name="label_target_language">Target language</string>
-    <string name="section_offline_translation">Offline Translation</string>
-    <string name="section_tts">Text-to-Speech</string>
-    <string name="label_speech_speed">Speech speed</string>
-    <string name="label_pitch">Pitch</string>
-    <string name="label_auto_speak">Auto-speak translations</string>
-    <string name="label_mute_mic_during_tts">Mute mic during TTS</string>
-    <string name="label_tts_volume">Translation volume</string>
-    <string name="label_duck_audio">Lower other apps\' volume during TTS</string>
-    <string name="section_display">Display</string>
-    <string name="label_show_original_text">Show original text</string>
-    <string name="label_show_partial_asr">Show partial ASR text</string>
-    <string name="section_theme">Theme</string>
-    <string name="theme_system">System</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
-    <string name="section_diagnostics">Diagnostics</string>
-    <string name="label_record_audio_wav">Record audio to WAV files</string>
-    <string name="action_choose_output_dir">Choose output directory</string>
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_share">Share</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_speak">Speak</string>
+    <string name="action_delete">Delete</string>
     <string name="action_reset">Reset</string>
-    <string name="diag_default_path">Default: Android/data/%1$s/files/audio_diag/</string>
-    <string name="diag_custom_path">Path: %1$s</string>
-
-    <!-- Offline Translation Section -->
-    <string name="offline_mode">Offline mode</string>
-    <string name="offline_download_title">Download offline translation model</string>
-    <string name="offline_download_subtitle">NLLB-200 (~1.3 GB) — supports 30+ languages</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_start_listening">Start listening</string>
+    <string name="action_prepare">Prepare</string>
     <string name="action_download">Download</string>
-    <string name="offline_downloading">Downloading…</string>
-    <string name="offline_initializing">Initializing…</string>
-    <string name="offline_model_installed">Offline model installed</string>
-    <string name="offline_model_size">NLLB-200 (~1.3 GB)</string>
-    <string name="action_delete_model">Delete model</string>
-    <string name="offline_download_failed">Download failed</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_swap">Swap languages</string>
+    <string name="action_type">Type</string>
+    <string name="action_listen">Listen</string>
+    <string name="action_transcript">Transcript</string>
+    <string name="action_voice_on">Voice on</string>
+    <string name="action_voice_off">Voice off</string>
+    <string name="action_overlay">Floating subtitles</string>
+    <string name="action_close_overlay">Close subtitles</string>
+    <string name="action_rate">Rate Dragoman</string>
+    <string name="action_share_app">Share Dragoman</string>
+    <string name="action_open_tts_settings">Open voice settings</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_clear_history">Clear session</string>
+    <string name="action_delete_models">Delete speech models</string>
+    <string name="action_replay_welcome">Replay welcome</string>
+    <string name="action_choose_folder">Choose folder</string>
+    <string name="action_grant">Allow</string>
 
-    <!-- App Language Section -->
-    <string name="section_app_language">App Language</string>
-    <string name="app_language_system">System default</string>
+    <!-- Languages -->
+    <string name="label_they_speak">THEY SPEAK</string>
+    <string name="label_you_hear">YOU HEAR</string>
+    <string name="language_picker_source_title">Who\'s speaking?</string>
+    <string name="language_picker_target_title">What should you hear?</string>
+    <string name="language_picker_search">Search languages</string>
+    <string name="language_picker_voice_hint">Voice input is ready for these languages.</string>
+    <string name="language_picker_type_hint">Type in any language — Dragoman will detect it.</string>
+    <string name="language_picker_no_results">No language found.</string>
+    <string name="language_same_error">Pick two different languages.</string>
+    <string name="language_swap_unavailable">Voice isn\'t available for that language yet. Choose a voice-ready source.</string>
+    <string name="voice_ready">VOICE</string>
+    <string name="type_ready">TYPE</string>
 
-    <!-- About -->
-    <string name="section_about">About</string>
-    <string name="label_version">Version %1$s</string>
+    <!-- Main screen -->
+    <string name="main_empty_title">Let the room speak.</string>
+    <string name="main_empty_body">Tap the ear. We\'ll turn the room into your language.</string>
+    <string name="main_empty_privacy">Speech never leaves your phone.</string>
+    <string name="main_listening">Listening</string>
+    <string name="main_paused">Paused</string>
+    <string name="main_stop_hint">Tap to stop</string>
+    <string name="main_listen_hint">Tap to listen</string>
+    <string name="main_prepare_title">Give it a voice</string>
+    <string name="main_prepare_body">Download the %1$s speech model once. It stays on your phone and works offline.</string>
+    <string name="main_prepare_size">%1$s · one-time download</string>
+    <string name="main_preparing">Preparing…</string>
+    <string name="main_translating">Translating…</string>
+    <string name="main_translation_failed">Couldn\'t translate this line</string>
+    <string name="main_no_voice_title">No voice installed for %1$s</string>
+    <string name="main_no_voice_body">Captions still work. Install a text-to-speech voice to hear translations.</string>
+    <string name="main_mic">Mic</string>
+    <string name="main_device">Device</string>
+    <string name="main_mic_hint">You and the people around you</string>
+    <string name="main_device_hint">Streams, calls, and video</string>
+    <string name="main_voice">Voice</string>
+    <string name="main_typed">Typed</string>
+    <string name="main_transcript">Transcript</string>
+    <string name="main_overlay_on">Subtitles on top</string>
+    <string name="main_overlay_off">Float subtitles</string>
+    <string name="main_private_chip">On-device</string>
+    <string name="main_prepare_failed">Preparation failed</string>
+    <string name="main_session">This session</string>
+    <string name="main_no_transcript">No captions yet</string>
 
-    <!-- Notification strings -->
-    <string name="notification_title_paused">Translation paused</string>
-    <string name="notification_title_active">Recording • Translating</string>
-    <string name="notification_text_paused">Tap to resume</string>
-    <string name="notification_text_active">Source: %1$s • Tap to open</string>
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Hear the world in your language.</string>
+    <string name="onboarding_body_1">Live, private interpretation for streams, calls, and the people around you.</string>
+    <string name="onboarding_sample_label">A VOICE, TRANSLATED</string>
+    <string name="onboarding_sample_original">Every voice deserves to be understood.</string>
+    <string name="onboarding_privacy">No account. No cloud. No ads.</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_title_2">Who\'s talking?</string>
+    <string name="onboarding_body_2">Choose the language you hear and the language you want in your ear.</string>
+    <string name="onboarding_voice_hint">Voice input supports 7 languages. Typed input supports 50+.</string>
+    <string name="onboarding_finish">Start listening</string>
+    <string name="onboarding_step">%1$d of %2$d</string>
+    <string name="onboarding_skip">Skip</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_eyebrow">MAKE IT YOURS</string>
+    <string name="settings_section_languages">Languages</string>
+    <string name="settings_section_voice">Voice</string>
+    <string name="settings_section_subtitles">Subtitles</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_section_troubleshooting">Troubleshooting</string>
+    <string name="settings_auto_speak">Speak translations</string>
+    <string name="settings_auto_speak_desc">Read each line aloud as it arrives.</string>
+    <string name="settings_speed">Voice speed</string>
+    <string name="settings_volume">Voice volume</string>
+    <string name="settings_duck">Lower other audio</string>
+    <string name="settings_duck_desc">Let podcasts and streams step back while Dragoman speaks.</string>
+    <string name="settings_mute_mic">Mute mic while speaking</string>
+    <string name="settings_mute_mic_desc">Prevents feedback when using the microphone without headphones.</string>
+    <string name="settings_show_original">Show original</string>
+    <string name="settings_show_original_desc">Keep the source line above each translation.</string>
+    <string name="settings_show_partial">Show live words</string>
+    <string name="settings_show_partial_desc">See the recognizer\'s unstable text while you speak.</string>
+    <string name="settings_text_size">Caption size</string>
+    <string name="settings_overlay">Floating subtitles</string>
+    <string name="settings_overlay_desc">Show translations over other apps. Requires permission.</string>
+    <string name="settings_overlay_permission">Allow floating subtitles</string>
+    <string name="settings_overlay_permission_desc">Android needs permission to draw over other apps.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_autodetect">Detect typed language</string>
+    <string name="settings_autodetect_desc">Let Dragoman identify the language of typed text.</string>
+    <string name="settings_app_language">App language</string>
+    <string name="settings_app_language_desc">The language of buttons and labels.</string>
+    <string name="settings_tts_settings">Android voice settings</string>
+    <string name="settings_tts_settings_desc">Install or change system text-to-speech voices.</string>
+    <string name="settings_privacy_title">Private by design</string>
+    <string name="settings_privacy_body">Speech recognition and translation run on your phone. No audio or text is sent to a server. Models download once; after that, Dragoman works offline.</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_storage">Speech models</string>
+    <string name="settings_storage_desc">%1$s on this phone</string>
+    <string name="settings_delete_models_confirm">Delete downloaded speech models? You can download them again anytime.</string>
+    <string name="settings_clear_history_desc">Removes captions from the current session.</string>
+    <string name="settings_replay_welcome_desc">See the first-run screens again.</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_made">Made for the space between languages.</string>
+    <string name="settings_diagnostics">Audio diagnostics</string>
+    <string name="settings_diagnostics_desc">Save raw microphone or device audio to WAV files for troubleshooting.</string>
+    <string name="settings_output_dir">Output folder</string>
+    <string name="settings_output_default">Default app folder</string>
+    <string name="settings_output_custom">Custom folder</string>
+    <string name="settings_models_empty">No speech models downloaded.</string>
+    <string name="settings_language_note">Voice input supports 7 languages. Typed input supports 50+.</string>
+
+    <!-- Type sheet -->
+    <string name="type_title">Type to translate</string>
+    <string name="type_hint">Type in any language…</string>
+    <string name="type_auto">Detect language</string>
+    <string name="type_button">Translate</string>
+    <string name="type_result_label">IN YOUR LANGUAGE</string>
+    <string name="type_detected">Detected: %1$s</string>
+    <string name="type_empty_error">Type something first.</string>
+    <string name="type_failed">Couldn\'t translate that. Check your connection and try again.</string>
+    <string name="type_added">Added to this session</string>
+
+    <!-- Transcript -->
+    <string name="transcript_title">This session</string>
+    <string name="transcript_empty">Nothing here yet. Start listening or type a line.</string>
+    <string name="transcript_share">Share transcript</string>
+    <string name="transcript_clear">Clear session</string>
+    <string name="transcript_clear_confirm">Clear all captions from this session?</string>
+    <string name="transcript_share_subject">Dragoman transcript</string>
+    <string name="transcript_header">Dragoman — live transcript</string>
+    <string name="transcript_footer">Made with Dragoman · on-device live interpreter</string>
+    <string name="transcript_copied">Copied</string>
+
+    <!-- Postcard -->
+    <string name="postcard_title">Share this moment</string>
+    <string name="postcard_share">Share postcard</string>
+    <string name="postcard_tagline">LIVE INTERPRETER</string>
+    <string name="postcard_footer">dragoman.app</string>
+    <string name="postcard_badge">ON-DEVICE</string>
+    <string name="postcard_subject">A moment in two languages</string>
+
+    <!-- Overlay -->
+    <string name="overlay_listening">Listening…</string>
+    <string name="overlay_permission_title">Float subtitles over other apps</string>
+    <string name="overlay_permission_body">Dragoman can show a small bilingual subtitle band on top of streams, calls, and video. Android needs your permission first.</string>
+    <string name="overlay_permission_settings">Open Android settings</string>
+    <string name="overlay_permission_denied">Permission wasn\'t granted. You can enable it later in Settings.</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Live interpretation</string>
+    <string name="notification_channel_desc">Shows while Dragoman is listening.</string>
+    <string name="notification_title_active">Dragoman is listening</string>
+    <string name="notification_title_paused">Dragoman is paused</string>
+    <string name="notification_text_active">%1$s · tap to open</string>
+    <string name="notification_text_paused">Tap to open and resume</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_resume">Resume</string>
     <string name="notification_action_stop">Stop</string>
-    <string name="notification_source_microphone">Microphone</string>
-    <string name="notification_source_system_audio">System audio</string>
+    <string name="audio_source_microphone">Microphone</string>
+    <string name="audio_source_system_audio">Device audio</string>
+
+    <!-- Preparation and errors -->
+    <string name="preparing_voice">Loading voice…</string>
+    <string name="preparing_speech">Loading speech model…</string>
+    <string name="preparing_translation">Preparing translation…</string>
+    <string name="preparing_punctuation">Loading punctuation…</string>
+    <string name="prep_ready">Ready</string>
+    <string name="model_downloading">Downloading speech model…</string>
+    <string name="model_downloading_file">%1$s · %2$d%%</string>
+    <string name="model_not_downloaded">Speech model not downloaded</string>
+    <string name="model_download_button">Download speech model</string>
+    <string name="error_speech_model_missing">Speech model isn\'t ready. Prepare it first.</string>
+    <string name="error_speech_model_download">The speech model couldn\'t download. Check your connection and try again.</string>
+    <string name="error_translation_model">The translation model isn\'t ready. Connect to the internet once to download it.</string>
+    <string name="error_translation_unsupported">This language pair isn\'t supported yet.</string>
+    <string name="error_translation_unknown">Translation failed. Try again.</string>
+    <string name="error_pipeline">Something went wrong: %1$s</string>
+    <string name="error_projection_denied">Screen capture permission wasn\'t granted.</string>
+    <string name="error_projection_failed">Couldn\'t start device audio capture.</string>
+    <string name="error_start_timeout">Dragoman is taking too long to start. Try again.</string>
+    <string name="error_prepare">Preparation failed. Try again.</string>
+    <string name="error_no_mic_permission">Microphone permission is needed to listen.</string>
+    <string name="error_no_notification_permission">Notifications are off. The listening service will still run.</string>
+
+    <!-- Privacy and licenses -->
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_updated">Last updated %1$s</string>
+    <string name="privacy_section_1_title">What stays on your phone</string>
+    <string name="privacy_section_1_body">Audio, recognized text, translations, and typed input are processed on your phone. Dragoman does not have a server and does not upload your conversations.</string>
+    <string name="privacy_section_2_title">What touches the network</string>
+    <string name="privacy_section_2_body">The app downloads speech models from Hugging Face and translation models from Google ML Kit. Those requests contain model names, not your speech or text. ML Kit may collect anonymous usage metrics; see Google\'s ML Kit terms.</string>
+    <string name="privacy_section_3_title">What we don\'t collect</string>
+    <string name="privacy_section_3_body">No account, no analytics, no advertising ID, no crash reporting, no transcripts. The app has no ads and no trackers.</string>
+    <string name="privacy_section_4_title">Your choices</string>
+    <string name="privacy_section_4_body">Delete speech models in Settings. Clear the current session at any time. Uninstalling the app removes all local data.</string>
+    <string name="privacy_contact">Questions: privacy@dragoman.app</string>
+    <string name="licenses_title">Open source</string>
+    <string name="licenses_body">Dragoman is built with Kotlin, Jetpack Compose, Sherpa-ONNX, ONNX Runtime, OkHttp, Apache Commons Compress, Google ML Kit, Fraunces, and Manrope. Thank you to their maintainers.</string>
+
+    <!-- Misc -->
+    <string name="app_language_system">System default</string>
+    <string name="share_chooser_title">Share via</string>
+    <string name="share_app_text">Try Dragoman, a private on-device live interpreter: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="copy_label">Dragoman</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="clear">Clear</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="share">Share</string>
+    <string name="copy">Copy</string>
+    <string name="speak">Speak</string>
+    <string name="retry">Retry</string>
+    <string name="download">Download</string>
+    <string name="preparing">Preparing…</string>
+    <string name="ready">Ready</string>
+    <string name="listening">Listening</string>
+    <string name="paused">Paused</string>
+    <string name="on_device">On-device</string>
+    <string name="private_label">Private</string>
+    <string name="offline">Offline</string>
+    <string name="voice">Voice</string>
+    <string name="typed">Typed</string>
+    <string name="error">Error</string>
+    <string name="languages_count">%1$d languages</string>
+    <string name="voice_languages_count">%1$d voice languages</string>
+    <string name="error_play_services">On-device translation needs Google Play services. Install or update Google Play services and try again.</string>
+    <string name="overlay_live">LIVE</string>
+    <string name="overlay_ready">READY</string>
+    <string name="overlay_paused">PAUSED</string>
+    <string name="overlay_unavailable">Translation unavailable</string>
+    <string name="overlay_ready_body">Ready when you are</string>
 </resources>

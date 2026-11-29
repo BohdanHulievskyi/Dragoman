@@ -1,85 +1,78 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Developer notes for **Dragoman**, an Android live interpreter.
 
-## Project Overview
+## Project
 
-Android real-time voice translation app: streaming speech recognition (Sherpa-ONNX, local/offline) → neural translation (online Yandex API or offline NLLB-200) → text-to-speech (Android TTS). Supports microphone and system audio capture.
+- Package: `com.iliyabrook.dragoman`
+- Min SDK 29, target/compile SDK 36
+- Kotlin + Jetpack Compose Material 3, Hilt, DataStore, Navigation Compose
+- On-device ASR: Sherpa-ONNX (`app/libs/sherpa-onnx.aar`)
+- On-device translation: Google ML Kit Translate (`17.0.3`)
+- Language detection: ML Kit Language ID (`17.0.6`)
+- TTS: Android `TextToSpeech` with an ordered queue
+- Floating subtitles: `WindowManager` overlay (`SYSTEM_ALERT_WINDOW`)
 
-## Build Commands
+## Commands
 
 ```bash
-./gradlew build                # Full build (includes lint)
-./gradlew assembleDebug        # Debug APK
-./gradlew installDebug         # Build and install on connected device
-./gradlew assembleRelease      # Release APK (requires keystore.properties)
-./gradlew bundleRelease        # Release AAB
-./gradlew test                 # Run unit tests
-./gradlew testDebugUnitTest    # Run debug unit tests only
+./gradlew assembleDebug          # Debug APK
+./gradlew testDebugUnitTest      # Unit tests
+./gradlew lintDebug              # Lint
+./gradlew assembleRelease        # Signed APK (needs keystore.properties)
+./gradlew bundleRelease          # Signed AAB
 ```
 
-Release builds require `keystore.properties` in the project root (not committed).
-
-## Tech Stack
-
-- **Language**: Kotlin (built-in AGP 9.1, Compose plugin 2.3.20), JVM 17
-- **UI**: Jetpack Compose with Material 3 (Compose BOM 2026.03.01)
-- **DI**: Hilt 2.59.2 with KSP 2.3.6
-- **Build**: AGP 9.1.1, Gradle 9.4.1
-- **Async**: Kotlin Coroutines + Flow/StateFlow/Channel
-- **Storage**: DataStore Preferences
-- **HTTP**: OkHttp 5.3.2
-- **ASR**: Sherpa-ONNX via local .aar (`app/libs/sherpa-onnx.aar`)
-- **Offline Translation**: NLLB-200-distilled-600M via ONNX Runtime 1.17.1
-- **Min SDK**: 29 (required for AudioPlaybackCapture)
-- **Target SDK**: 36
+`keystore.properties` and `keystore/` are local-only and gitignored.
 
 ## Architecture
 
-MVVM with foreground service pipeline:
-
 ```
-UI (Compose Screens) → ViewModels → TranslationService (foreground)
-                                         ↓
-                              AudioCaptureManager (mic/system)
-                                         ↓
-                              SherpaOnnxRecognizer (streaming ASR)
-                                         ↓
-                         FreeTranslator (online) OR NllbTranslator (offline)
-                                         ↓
-                              TtsEngine (Android TTS with queue)
+MainActivity
+  └─ NavHost: onboarding / main / settings / privacy / licenses
+       └─ MainScreen
+            ├─ MainViewModel ── TranslationUiState (singleton StateFlow)
+            ├─ TypeTranslationSheet ── MlKitTranslator + LanguageDetector
+            └─ TranslationService (foreground)
+                  ├─ AudioCaptureManager (mic / AudioPlaybackCapture)
+                  ├─ SherpaOnnxRecognizer
+                  ├─ MlKitTranslator
+                  ├─ TtsEngine
+                  └─ SubtitleOverlayController
 ```
 
-### Key Architectural Details
+- `TranslationService` owns the live pipeline. It assigns segment IDs, translates
+  in parallel, updates captions by ID, and flushes TTS in order.
+- `TranslationUiState` is the single bridge between the service, Compose, and the
+  overlay. It keeps the last 120 segments.
+- `MainViewModel` prepares models, initializes ASR/TTS, and handles typed
+  translation. `preparePipeline()` is the explicit download path; `refreshPipeline()`
+  only loads what is already on disk.
+- `MlKitTranslator` must be used on a device with Google Play services. Its
+  `prepare()` returns `PLAY_SERVICES_UNAVAILABLE` early on devices without GMS.
+- TTS uses `USAGE_ASSISTANT`, which Android excludes from playback capture. This
+  prevents the recognizer from hearing the app's own voice.
 
-- **TranslationUiState** (`data/TranslationUiState.kt`) — singleton shared across service, ViewModels, and UI via StateFlow. Bridges foreground service and Compose UI without Activity lifecycle binding. Keeps a rolling history of last 10 segments.
-- **TranslationService** (`service/TranslationService.kt`) — central orchestrator. Runs as a foreground service, manages audio→ASR→translate→TTS pipeline, handles pause/resume. Translates segments in parallel (up to 3 concurrent) with ordered delivery to TTS via sequence-numbered buffer.
-- **AudioCaptureManager** — two sources via `Source` enum: `MICROPHONE` (AudioRecord) and `SYSTEM_AUDIO` (MediaProjection). System audio requires screen capture intent from the activity.
-- **SpeechRecognizer** interface (`asr/SpeechRecognizer.kt`) with `SherpaOnnxRecognizer` implementation. Supports 7 source languages with per-language streaming Zipformer models (~26–188 MB each, auto-downloaded from HuggingFace). English has optional punctuation model.
-- **Dual translation backends**:
-  - `FreeTranslator` (online) — primary Yandex API + fallback `translate.toil.cc`, LRU cache (200 entries). Bound as default `TextTranslator` via Hilt.
-  - `NllbTranslator` (offline) — NLLB-200-distilled-600M via ONNX Runtime. Uses two separate decoder models (no-cache + with-past) to avoid Android ONNX Runtime If-node crash. ~900 MB RAM when loaded. Selected when `offlineMode` setting is enabled.
-- **TtsEngine** — Channel-based queue for sequential playback, `isSpeaking` StateFlow for feedback loop prevention (mute mic while speaking).
+## Conventions
 
-### DI Structure
+- No hardcoded UI strings in Compose; use `strings.xml`. Overlay status labels
+  are localized too.
+- The source language is restricted to the 7 speech-ready languages
+  (`LanguageCatalog.speechLanguages`). Target/typed languages come from `all`.
+- `LanguageCatalog.normalize()` handles ML Kit aliases (`iw` → `he`, `in` → `id`).
+- Model downloads resume through `DownloadUtils` and write through `.tmp` files.
+- Keep `TranslationUiState` updates on the main thread; it is thread-safe via
+  `MutableStateFlow.update`.
+- The overlay view is a plain Android view, not Compose, because it lives in a
+  service. Keep it cheap and post updates to the main looper.
 
-Single abstract Hilt module `di/AppModule.kt` with `@Binds` for interface→impl mappings (`SpeechRecognizer`→`SherpaOnnxRecognizer`, `TextTranslator`→`FreeTranslator`). Most classes use `@Inject constructor`. `NllbTranslator` is injected directly (not via `TextTranslator` interface) and used only when offline mode is enabled.
+## Debug demo
 
-`@AndroidEntryPoint` on `MainActivity` and `TranslationService`.
+Debug builds accept `--es demo seed` / `--es demo overlay` on `MainActivity`.
+This seeds a transcript (and optionally the overlay) for screenshots/QA. It is
+compiled out of release behavior by `BuildConfig.DEBUG`.
 
-### Navigation
+## Release
 
-Two Compose routes via NavHost: `"main"` (MainScreen) and `"settings"` (SettingsScreen).
-
-## Important Conventions
-
-- Language codes follow ISO 639-1: en, ru, es, de, fr, zh, ja, ko, pt, it, tr, ar, hi
-- 7 source languages (with ASR models), 13 target languages (translation only)
-- Default translation pair: English → Russian
-- Audio format: 16kHz mono PCM_16BIT, ~100ms chunks (1600 samples)
-- ONNX Runtime version MUST match sherpa-onnx.aar bundled version (1.17.1) to avoid symbol conflicts
-- ProGuard rules protect Sherpa-ONNX JNI bindings (`proguard-rules.pro`)
-- JNI: `libonnxruntime.so` uses pickFirst for multi-ABI support
-- Debug builds use `.debug` applicationId suffix and `-debug` versionName suffix
-- Adding a new source language requires adding its `LanguageModelConfig` to `ModelDownloader.LANGUAGE_MODELS`
-- Adding a new target language requires updating `LanguageUtils.kt` lists
+See `store/RELEASE.md`. Signing key: `keystore/dragoman-release.jks`
+(alias `dragoman`), password in `keystore.properties`. Back up both.

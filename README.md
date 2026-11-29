@@ -1,271 +1,145 @@
-# Instant Voice Translate
+# Dragoman
 
-> [!IMPORTANT]
-> **Archived — no longer maintained as of November 7, 2026.**
->
-> Unfortunately, I no longer have the time to maintain this project, and I no longer have a personal interest in continuing its development.
->
-> There will be no further releases, bug fixes, security updates, or support from me. Existing issues and pull requests remain available for reference, but I will no longer review or merge contributions here.
->
-> The source and documentation are preserved for reference. The instructions below describe the project before archival; compatibility with future Android versions, translation services, and model downloads is not guaranteed. If you would like to continue development, you are welcome to fork the repository under its [MIT license](LICENSE) and maintain your own version.
->
-> Thank you to everyone who used the app, reported issues, and contributed.
+> **The live interpreter.** Private, on-device live translation for streams, calls, and the people around you.
 
-Android app for real-time voice translation. Captures audio from microphone or system audio, recognizes speech locally
-on-device via Sherpa-ONNX, translates text online (Yandex API) or offline (NLLB-200), and speaks the result via
-Android TTS.
+Dragoman turns speech into bilingual subtitles and a quiet translated voice, without sending your conversations to a server. It listens to the microphone or to another app's audio, recognizes speech locally, translates on-device, and can read the result aloud or float it over the video you are watching.
 
-## Overview
+**One-time purchase. No account. No cloud. No ads.**
 
-The app runs a full voice translation pipeline as an Android foreground service:
+---
 
-```
-Audio input (mic / system audio)
-        |
-Streaming speech recognition (Sherpa-ONNX, on-device)
-        |
-Translation -- online (Yandex API) or offline (NLLB-200)
-        |
-Text-to-speech (Android TTS)
-```
+## Why it feels different
 
-Speech recognition always runs on-device. Translation works in two modes: **online** (Yandex API, requires internet)
-or **offline** (NLLB-200-distilled-600M via ONNX Runtime, no internet needed after model download).
+Most translators are a text box with a blue button. Dragoman is built around one gesture: a warm, breathing ear. Tap it, and the room becomes readable. The newest line is set in a large editorial serif; older lines become a quiet transcript. The language pair is a passport you can flip. Nothing is hidden behind a dashboard.
+
+- **One gesture** — tap the ear to listen, tap again to stop.
+- **A reading experience, not a control panel** — translations are typeset, not dumped into a card.
+- **A voice, not a beep** — translations are spoken in order, with optional ducking.
+- **Unmistakable identity** — ink, paper, coral, and a listening mark; no generic Material-blue translator.
 
 ## Features
 
-- **Two audio sources** -- microphone and system audio (AudioPlaybackCapture / MediaProjection)
-- **Offline speech recognition** -- streaming Zipformer models (Sherpa-ONNX), 26--188 MB per language, auto-downloaded
-  from HuggingFace
-- **Dual translation backend**:
-	- **Online** -- Yandex Translate API + fallback, LRU cache (200 entries), 13 target languages
-	- **Offline** -- NLLB-200-distilled-600M via ONNX Runtime, ~1.3 GB download, 31 target languages, no internet needed
-- **TTS playback** -- Android TTS with queue, adjustable speed (0.5x--2.0x) and pitch, audio ducking
-  (automatically lowers other apps' volume during speech)
-- **Feedback loop prevention** -- microphone muting during TTS playback
-- **7 source languages** with ASR models, **up to 31 target languages** (offline mode)
-- **Foreground service** -- background operation, notification controls (pause/resume/stop)
-- **Parallel translation** -- up to 3 concurrent translations with ordered TTS delivery
-- **i18n** -- app UI available in English and Russian (Per-App Language Preferences)
-- **Theming** -- system / light / dark, Material You dynamic colors on Android 12+
+- **Live speech translation** from the microphone or another app's audio.
+- **Fully on-device pipeline**: Sherpa-ONNX streaming speech recognition + Google ML Kit translation + Android TTS.
+- **7 voice languages** — English, Russian, Spanish, German, French, Chinese, Korean.
+- **50+ typed/translated languages** — type in any language and let Dragoman detect it.
+- **Floating subtitles** over other apps (Android overlay permission required).
+- **A quiet voice** — adjustable speed, pitch, volume, audio ducking, and mute-mic-while-speaking.
+- **Transcript** — a rolling session history with copy, share, and a typeset postcard export.
+- **Private by design** — no account, no analytics, no ads, no server. Speech and text stay on the phone; only model files are downloaded.
+- **Works offline** after the models are downloaded.
+- **English, Russian, Ukrainian, Spanish, German, and French UI** with per-app language support.
+- **Light, dark, and system themes**, large caption controls, RTL-aware typography.
 
-## Tech Stack
+## Screens
 
-| Component           | Technology                                     |
-|---------------------|------------------------------------------------|
-| Language            | Kotlin (built-in AGP 9.1), JVM 17              |
-| UI                  | Jetpack Compose + Material 3 (BOM 2026.03.01)  |
-| DI                  | Hilt 2.59.2 + KSP 2.3.6                        |
-| Async               | Kotlin Coroutines + Flow / StateFlow / Channel |
-| Speech Recognition  | Sherpa-ONNX (local AAR, streaming Zipformer)   |
-| Online Translation  | Yandex Translate API + fallback (OkHttp 5.3.2) |
-| Offline Translation | NLLB-200-distilled-600M (ONNX Runtime 1.17.1)  |
-| Text-to-Speech      | Android TextToSpeech                           |
-| Settings Storage    | DataStore Preferences                          |
-| Navigation          | Navigation Compose 2.9.7                       |
-| Build               | AGP 9.1.1, Gradle 9.4.1                        |
-| Min / Target SDK    | 29 (Android 10) / 36                           |
+| Welcome | Listening | Language picker |
+| --- | --- | --- |
+| ![Welcome](store/screenshots/01-welcome.png) | ![Listening](store/screenshots/02-listening.png) | ![Languages](store/screenshots/03-languages.png) |
+
+| Type to translate | Floating subtitles | Privacy |
+| --- | --- | --- |
+| ![Type](store/screenshots/04-type.png) | ![Overlay](store/screenshots/05-overlay.png) | ![Privacy](store/screenshots/06-privacy.png) |
+
+| Share a moment | Make it yours |
+| --- | --- |
+| ![Postcard](store/screenshots/07-postcard.png) | ![Settings](store/screenshots/08-settings.png) |
+
+## How it works
+
+```
+Microphone / device audio (AudioRecord + AudioPlaybackCapture)
+        |
+Streaming speech recognition (Sherpa-ONNX, on-device)
+        |
+On-device translation (Google ML Kit, models cached locally)
+        |
+Bilingual captions + optional TTS (USAGE_ASSISTANT, excluded from capture)
+        |
+Floating subtitle band (WindowManager overlay, optional)
+```
+
+The foreground service is the orchestrator. Compose screens and the overlay observe a single `TranslationUiState`; the service owns audio capture, recognition, translation ordering, and TTS.
 
 ## Requirements
 
-- **Android Studio** Ladybug or newer
-- **JDK 17**
-- **Android SDK 36** (compileSdk)
-- **Device or emulator** with API 29+ (Android 10 required for AudioPlaybackCapture)
+- Android 10+ (API 29); Android 13+ recommended for notification permission.
+- A device with Google Play services for the ML Kit translation models. Speech recognition works without Google services; translation models are downloaded once from Google ML Kit.
+- ~200 MB free for an English speech model; other speech models range from ~28 MB to ~188 MB. Translation models are about 30 MB per language pair.
+- Headphones are recommended for microphone mode (feedback prevention). Device-audio mode captures only apps that allow playback capture.
 
-## Build & Run
+## Build
 
 ```bash
-# Debug APK
+# Debug
 ./gradlew assembleDebug
 
-# Install on connected device
-./gradlew installDebug
-
-# Full build with lint
-./gradlew build
+# Unit tests
+./gradlew testDebugUnitTest
 
 # Release APK / AAB (requires keystore.properties)
 ./gradlew assembleRelease
 ./gradlew bundleRelease
 ```
 
-> **Note:** `app/libs/sherpa-onnx.aar` must be present -- it is a local dependency for Sherpa-ONNX speech recognition.
+`app/libs/sherpa-onnx.aar` is a local dependency and must be present.
 
-## Headphones Recommended
+### Signing
 
-> When using microphone mode, **use headphones** to prevent feedback loops. Without them, the ASR model picks up
-> TTS playback and re-translates its own output. Alternatively, enable "Mute mic during TTS" in Settings (may cause
-> missed speech segments).
+Create `keystore.properties` in the project root:
 
-## Supported Languages
-
-Source languages require a local ASR model (26--188 MB, auto-downloaded). Target language availability depends on
-translation mode.
-
-| Language   | Code | Source (ASR) | Target: Online | Target: Offline |
-|------------|------|--------------|----------------|-----------------|
-| English    | en   | yes          | yes            | yes             |
-| Russian    | ru   | yes          | yes            | yes             |
-| Spanish    | es   | yes          | yes            | yes             |
-| German     | de   | yes          | yes            | yes             |
-| French     | fr   | yes          | yes            | yes             |
-| Chinese    | zh   | yes          | yes            | yes             |
-| Korean     | ko   | yes          | yes            | yes             |
-| Japanese   | ja   | --           | yes            | yes             |
-| Portuguese | pt   | --           | yes            | yes             |
-| Italian    | it   | --           | yes            | yes             |
-| Turkish    | tr   | --           | yes            | yes             |
-| Arabic     | ar   | --           | yes            | yes             |
-| Hindi      | hi   | --           | yes            | yes             |
-| Ukrainian  | uk   | --           | --             | yes             |
-| Polish     | pl   | --           | --             | yes             |
-| Dutch      | nl   | --           | --             | yes             |
-| Swedish    | sv   | --           | --             | yes             |
-| Czech      | cs   | --           | --             | yes             |
-| Romanian   | ro   | --           | --             | yes             |
-| Hungarian  | hu   | --           | --             | yes             |
-| Greek      | el   | --           | --             | yes             |
-| Danish     | da   | --           | --             | yes             |
-| Finnish    | fi   | --           | --             | yes             |
-| Norwegian  | no   | --           | --             | yes             |
-| Thai       | th   | --           | --             | yes             |
-| Vietnamese | vi   | --           | --             | yes             |
-| Indonesian | id   | --           | --             | yes             |
-| Malay      | ms   | --           | --             | yes             |
-| Hebrew     | he   | --           | --             | yes             |
-| Bulgarian  | bg   | --           | --             | yes             |
-| Georgian   | ka   | --           | --             | yes             |
-
-## Usage
-
-1. On first launch, the app downloads the ASR model for the selected source language from HuggingFace.
-2. Select audio source: **Microphone** or **System Audio**.
-3. Tap the microphone button to start translation. System Audio requires screen capture permission.
-4. Translated text appears on the main card; original phrase shown below.
-5. Control via notification: pause, resume, stop.
-
-### Offline Translation Setup
-
-1. Open Settings and scroll to **Offline Translation**.
-2. Tap **Download** to get the NLLB-200 model (~1.3 GB, 5 files from HuggingFace).
-3. Once downloaded, toggle **Offline mode** on. The target language list expands to 31 languages.
-4. The model uses ~900 MB RAM when loaded.
-
-### Settings
-
-- **App Language** -- English, Russian, or system default
-- **Languages** -- source (7 with ASR) and target (13 online / 31 offline)
-- **Offline Translation** -- download/delete NLLB model, toggle offline mode
-- **TTS** -- speech rate, pitch, auto-playback, mic muting during TTS, audio ducking
-- **Display** -- show/hide original text and partial ASR results
-- **Theme** -- system / light / dark
-
-## Project Structure
-
-```
-app/src/main/java/com/example/instantvoicetranslate/
-|
-|-- MainActivity.kt                    # Activity, navigation, permissions
-|-- InstantVoiceTranslateApp.kt        # Application, notification channel
-|
-|-- asr/
-|   |-- SpeechRecognizer.kt            # ASR interface
-|   |-- SherpaOnnxRecognizer.kt        # Sherpa-ONNX Zipformer implementation
-|
-|-- audio/
-|   |-- AudioCaptureManager.kt         # Mic and system audio capture
-|   |-- AudioDiagnostics.kt            # Raw audio WAV recording (debug)
-|
-|-- data/
-|   |-- TranslationUiState.kt          # Singleton UI state (StateFlow)
-|   |-- SettingsRepository.kt          # Settings via DataStore
-|   |-- ModelDownloader.kt             # ASR model download from HuggingFace
-|
-|-- di/
-|   |-- AppModule.kt                   # Hilt bindings
-|
-|-- service/
-|   |-- TranslationService.kt          # Foreground service, pipeline orchestrator
-|
-|-- translation/
-|   |-- TextTranslator.kt              # Translation interface
-|   |-- FreeTranslator.kt              # Online: Yandex API + fallback, LRU cache
-|   |-- NllbTranslator.kt              # Offline: NLLB-200 via ONNX Runtime
-|   |-- NllbModelManager.kt            # NLLB model download and lifecycle
-|   |-- NllbTokenizer.kt               # SentencePiece tokenizer for NLLB
-|   |-- SentencePieceBpe.kt            # Pure Kotlin BPE tokenizer (no native deps)
-|   |-- NllbLanguageCodes.kt           # ISO 639-1 to NLLB code mapping
-|
-|-- tts/
-|   |-- TtsEngine.kt                   # Android TTS with queue
-|
-|-- ui/
-    |-- screens/
-    |   |-- MainScreen.kt              # Main screen: translation display
-    |   |-- SettingsScreen.kt          # Settings screen
-    |-- theme/
-    |   |-- Theme.kt                   # Material 3, dynamic colors
-    |-- utils/
-    |   |-- LanguageUtils.kt           # Language lists and display names
-    |-- viewmodel/
-        |-- MainViewModel.kt           # Main screen ViewModel
-        |-- SettingsViewModel.kt       # Settings ViewModel
+```properties
+storeFile=keystore/dragoman-release.jks
+storePassword=...
+keyAlias=dragoman
+keyPassword=...
 ```
 
-## Architecture
+The repository ignores `keystore/` and `keystore.properties`. Back up the upload key; losing it means you cannot update the app under the same identity (unless Play App Signing recovery applies).
 
-MVVM with a foreground service as the central orchestrator:
+## Project structure
 
 ```
-UI (Compose)  <-->  ViewModel  <-->  TranslationUiState (singleton StateFlow)
-                                            ^
-                                            |
-                                    TranslationService (foreground)
-                                            |
-                        +-------------------+-------------------+
-                        |                   |                   |
-                AudioCaptureManager  SherpaOnnxRecognizer  TextTranslator
-                (mic / system audio)  (streaming ASR)      |             |
-                                                     FreeTranslator  NllbTranslator
-                                                     (online)       (offline/ONNX)
-                                                           |
-                                                       TtsEngine
-                                                   (playback queue)
+app/src/main/java/com/iliyabrook/dragoman/
+├── MainActivity.kt                 # Navigation, onboarding gate, splash
+├── DragomanApp.kt                  # Application + notification channel
+├── asr/                            # Sherpa-ONNX streaming recognizer
+├── audio/                          # Mic + device audio capture, diagnostics
+├── data/                           # Settings, model downloads, session state
+├── overlay/                        # Floating subtitle band
+├── service/                        # Foreground listening pipeline
+├── share/                          # Transcript / postcard sharing
+├── translation/                    # ML Kit translator + language detector
+├── tts/                            # Ordered TTS queue with audio focus
+└── ui/
+    ├── components/                 # Brand, orb, transcript, sheets, postcard
+    ├── screens/                    # Welcome, main, settings, privacy, licenses
+    ├── theme/                      # Ink/paper palette, Fraunces + Manrope
+    ├── utils/                      # Language catalog, sample phrases
+    └── viewmodel/                  # Main + settings state
 ```
 
-- **TranslationUiState** -- singleton StateFlow bridging the foreground service and Compose UI without Activity
-  lifecycle binding. Keeps a rolling history of last 10 segments.
-- **TranslationService** -- manages audio capture, ASR, translation (parallel, up to 3 concurrent), and TTS.
-  Selects `FreeTranslator` or `NllbTranslator` based on the offline mode setting.
-- **NllbTranslator** -- uses two separate decoder ONNX models (no-cache + with-past) to avoid an Android ONNX Runtime
-  crash with the merged decoder's If-node. Pure Kotlin SentencePiece BPE tokenizer (no native dependencies).
-- **TtsEngine** -- Channel-based queue for sequential playback; `isSpeaking` StateFlow prevents feedback loops.
+## Design notes
 
-## Permissions
+- **Type**: Fraunces (display/translation) and Manrope (UI), both SIL OFL.
+- **Palette**: ink `#18222E`, paper `#F8F2E8`, coral `#E4572E`, mint `#0F766E`.
+- **Mark**: a voice leaving a dot and becoming a listening curve. It is the app icon, splash, empty state, and postcard seal.
+- **Motion**: the orb's rings breathe and respond to real RMS audio; captions animate in; the language passport flips.
+- **Tone**: calm, literary, private. No exclamation marks, no growth-hack copy.
 
-| Permission                            | Purpose                                |
-|---------------------------------------|----------------------------------------|
-| `RECORD_AUDIO`                        | Microphone recording                   |
-| `FOREGROUND_SERVICE`                  | Background service operation           |
-| `FOREGROUND_SERVICE_MICROPHONE`       | Foreground service type: microphone    |
-| `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Foreground service type: system audio  |
-| `POST_NOTIFICATIONS`                  | Notifications (Android 13+)            |
-| `INTERNET`                            | Translation API and model downloads    |
-| `ACCESS_NETWORK_STATE`                | Network availability check             |
-| `WAKE_LOCK`                           | Prevent sleep during service operation |
+## Known limitations
 
-## Default Configuration
+- **System audio capture** uses Android's AudioPlaybackCapture. Apps can opt out (some streaming and music apps do). If the app you are watching allows capture, it works; otherwise use microphone mode with speakers or a loopback cable.
+- **Voice input** is available for 7 languages because each language needs a local streaming ASR model. Typed input covers 50+ languages.
+- **TTS voices** are supplied by the device. If a target language has no installed voice, captions still work; Dragoman offers a shortcut to Android's voice settings.
+- **Offline translation** requires the ML Kit model for a language pair to have been downloaded once. After that, no network is used for translation.
+- **ML Kit** is a Google SDK and may collect anonymous usage metrics; speech and text are processed on-device. See the privacy screen for details.
+- **Emulator testing**: ML Kit model downloads need Google Play services; use a Google APIs image for end-to-end tests.
 
-| Parameter              | Value        |
-|------------------------|--------------|
-| Source language        | English (en) |
-| Target language        | Russian (ru) |
-| Audio source           | Microphone   |
-| Translation mode       | Online       |
-| TTS speed              | 1.0x         |
-| TTS pitch              | 1.0x         |
-| Auto-playback          | Enabled      |
-| Mute microphone on TTS | Disabled     |
-| Audio ducking          | Disabled     |
-| Theme                  | System       |
+## Privacy
+
+Read [PRIVACY.md](PRIVACY.md). Short version: no account, no server, no analytics, no ads. Audio, recognized text, translations, and typed input are processed on the device. The network is used only to download speech and translation models.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Fonts and third-party components retain their own licenses; see the in-app **Open source** screen and `app/src/main/assets/licenses/`.

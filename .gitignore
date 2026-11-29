@@ -25,3 +25,7 @@ captures/
 .claude/hooks/data
 .claude/settings.local.json
 cheatsheets
+# Local signing material and large model downloads
+keystore/
+models/
+*.log

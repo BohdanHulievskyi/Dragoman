@@ -17,25 +17,31 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.example.instantvoicetranslate"
+    namespace = "com.iliyabrook.dragoman"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.instantvoicetranslate"
+        applicationId = "com.iliyabrook.dragoman"
         minSdk = 29 // Android 10 — required for AudioPlaybackCapture
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(keystoreProperties.getProperty("storeFile", ""))
-            storePassword = keystoreProperties.getProperty("storePassword", "")
-            keyAlias = keystoreProperties.getProperty("keyAlias", "")
-            keyPassword = keystoreProperties.getProperty("keyPassword", "")
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
 
@@ -48,7 +54,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -99,6 +107,7 @@ kotlin {
 dependencies {
     // Core Android
     implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
@@ -110,6 +119,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     debugImplementation("androidx.compose.ui:ui-tooling")
@@ -136,16 +147,13 @@ dependencies {
     // Sherpa-ONNX for streaming ASR (local AAR)
     implementation(files("libs/sherpa-onnx.aar"))
 
-    // OkHttp for translation API + model downloads
+    // OkHttp for model downloads
     implementation("com.squareup.okhttp3:okhttp:5.3.2")
 
-    // ONNX Runtime for NLLB offline translation inference
-    // MUST match version bundled in sherpa-onnx.aar (1.17.1) to avoid symbol versioning conflict.
-    // 16KB alignment warning is safe to ignore: the actual libonnxruntime.so in the APK
-    // comes from sherpa-onnx.aar via pickFirsts, not from this Maven dependency.
-    //noinspection Aligned16KB,NewerVersionAvailable,GradleDependency,Unaligned16KbNativeLibs
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.17.1")
-
+    // ML Kit: fully on-device translation and language identification.
+    // Models are downloaded per language pair on first use and then work offline.
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.google.mlkit:language-id:17.0.6")
 
     // Apache Commons Compress for tar.bz2 extraction (punctuation model)
     implementation("org.apache.commons:commons-compress:1.28.0")

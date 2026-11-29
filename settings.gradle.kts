@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "InstantVoiceTranslate"
+rootProject.name = "Dragoman"
 include(":app")
