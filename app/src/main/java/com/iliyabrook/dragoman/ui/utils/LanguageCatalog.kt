@@ -165,8 +165,8 @@ object LanguageCatalog {
         val source = if (isSpeechReady(device)) device else "en"
         val target = when {
             device != source && find(device) != null -> device
-            source != "es" -> "es"
-            else -> "en"
+            source != "en" -> "en"
+            else -> "es"
         }
         return source to target
     }
